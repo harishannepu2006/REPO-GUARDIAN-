@@ -1,0 +1,22 @@
+FROM node:20-slim
+
+WORKDIR /app
+
+COPY package.json ./
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/shared/tsconfig.json ./packages/shared/
+COPY apps/backend-api/package.json ./apps/backend-api/
+
+RUN npm install --workspace=packages/shared --workspace=apps/backend-api
+
+COPY packages/shared/ ./packages/shared/
+COPY apps/backend-api/ ./apps/backend-api/
+
+RUN npm run build --workspace=packages/shared
+RUN npm run build --workspace=apps/backend-api
+
+WORKDIR /app/apps/backend-api
+
+EXPOSE 4000
+
+CMD ["node", "dist/server.js"]
